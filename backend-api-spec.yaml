@@ -1,0 +1,199 @@
+# 后台API接口规范 - 订单服务
+openapi: 3.0.0
+info:
+  title: 订单服务API
+  description: 为Coze AI应用提供订单创建和查询功能的后台服务接口
+  version: 1.0.0
+
+servers:
+  - url: https://api.your-backend.com
+    description: 生产环境
+
+paths:
+  /api/orders:
+    post:
+      summary: 创建新订单
+      description: 通过AI对话创建的订单数据提交到后台系统
+      tags:
+        - Orders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+      responses:
+        '200':
+          description: 订单创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateOrderResponse'
+        '400':
+          description: 请求参数错误
+        '500':
+          description: 服务器内部错误
+
+  /api/orders/{orderId}:
+    get:
+      summary: 查询订单详情
+      description: 根据订单ID查询订单详细信息
+      tags:
+        - Orders
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 订单详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetail'
+        '404':
+          description: 订单不存在
+
+  /api/orders/statistics:
+    get:
+      summary: 获取订单统计
+      description: 查询指定时间范围内的订单统计信息
+      tags:
+        - Statistics
+      parameters:
+        - name: startDate
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: endDate
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: 统计结果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderStatistics'
+
+components:
+  schemas:
+    CreateOrderRequest:
+      type: object
+      required:
+        - product_name
+        - quantity
+        - price
+        - shipping_address
+      properties:
+        product_name:
+          type: string
+          description: 商品名称
+          example: "智能手机"
+        quantity:
+          type: integer
+          description: 数量
+          example: 1
+        price:
+          type: number
+          description: 单价
+          example: 2999.00
+        total_amount:
+          type: number
+          description: 总金额
+          example: 2999.00
+        shipping_address:
+          type: string
+          description: 收货地址
+          example: "北京市朝阳区xxx街道xxx号"
+        customer_name:
+          type: string
+          description: 客户姓名
+          example: "张三"
+        phone_number:
+          type: string
+          description: 联系电话
+          example: "13800138000"
+        remarks:
+          type: string
+          description: 备注信息
+          example: "尽快发货"
+
+    CreateOrderResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: 是否成功
+        order_id:
+          type: string
+          description: 订单ID
+        message:
+          type: string
+          description: 返回消息
+        created_at:
+          type: string
+          format: date-time
+          description: 创建时间
+
+    OrderDetail:
+      type: object
+      properties:
+        order_id:
+          type: string
+        product_name:
+          type: string
+        quantity:
+          type: integer
+        price:
+          type: number
+        total_amount:
+          type: number
+        status:
+          type: string
+          enum: [pending, confirmed, shipped, delivered, cancelled]
+        customer_name:
+          type: string
+        shipping_address:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    OrderStatistics:
+      type: object
+      properties:
+        total_orders:
+          type: integer
+          description: 总订单数
+        total_revenue:
+          type: number
+          description: 总收入
+        average_order_value:
+          type: number
+          description: 平均订单价值
+        pending_orders:
+          type: integer
+          description: 待处理订单数
+        completed_orders:
+          type: integer
+          description: 已完成订单数
+
+securitySchemes:
+  BearerAuth:
+    type: http
+    scheme: bearer
+    bearerFormat: JWT
+
+security:
+  - BearerAuth: []

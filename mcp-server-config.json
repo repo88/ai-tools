@@ -1,0 +1,40 @@
+{
+  "mcp_servers": {
+    "mysql_order_server": {
+      "command": "ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=no -p 22 root@47.121.119.4 export MYSQL_HOST=rm-bp1263rt7wo9cunk9to.mysql.rds.aliyuncs.com MYSQL_USER=dms_user_da08f7b MYSQL_PASSWORD=hellO111 MYSQL_DATABASE=clothing_aifzc && mysql_mcp_server --stdio",
+      "args": [],
+      "env": {
+        "MYSQL_HOST": "rm-bp1263rt7wo9cunk9to.mysql.rds.aliyuncs.com",
+        "MYSQL_USER": "dms_user_da08f7b",
+        "MYSQL_PASSWORD": "hellO111",
+        "MYSQL_DATABASE": "clothing_aifzc"
+      },
+      "always_allow": [
+        "execute_sql"
+      ]
+    }
+  },
+  "resources": {
+    "inventory": "mysql://inventory_records/data",
+    "order_details": "mysql://order_details/data",
+    "order_progress": "mysql://order_progress/data",
+    "orders": "mysql://orders/data"
+  },
+  "query_templates": {
+    "create_order": "INSERT INTO orders (product_name, quantity, price, total_amount, customer_name, shipping_address, phone_number, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', NOW())",
+    "get_orders_by_customer": "SELECT * FROM orders WHERE customer_name = ? ORDER BY created_at DESC LIMIT 10",
+    "get_order_statistics": "SELECT COUNT(*) as total_orders, SUM(total_amount) as total_revenue, AVG(total_amount) as avg_order_value FROM orders WHERE created_at BETWEEN ? AND ?",
+    "get_pending_orders": "SELECT COUNT(*) as pending_count FROM orders WHERE status = 'pending'",
+    "update_order_status": "UPDATE orders SET status = ?, updated_at = NOW() WHERE order_id = ?"
+  },
+  "allowed_operations": [
+    "SELECT",
+    "INSERT",
+    "UPDATE"
+  ],
+  "security": {
+    "max_query_rows": 1000,
+    "timeout_seconds": 30,
+    "allowed_tables": ["orders", "order_details", "inventory_records", "order_progress"]
+  }
+}
